@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light, dark --default;
+}
+
+:root {
+  --radius-field: 1.5rem;
+  --theme-transition-ms: 250ms;
+}
+
+:root {
+  --toastify-z-index: 9999;
+}
+
+:root:has(input.theme-controller[value="light"]:checked),
+[data-theme="light"] {
+  --color-base-100: oklch(96.5% 0.006 285);
+  --color-base-200: oklch(93% 0.008 285);
+  --color-base-300: oklch(87.5% 0.012 285);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root,
+  body,
+  header,
+  .btn,
+  .card,
+  .fieldset,
+  .input,
+  .locale-switch button {
+    transition-property: background-color, border-color, box-shadow, filter;
+    transition-duration: var(--theme-transition-ms);
+    transition-timing-function: ease;
+  }
+}
+
+.btn,
+.btn:hover,
+.btn:focus {
+  box-shadow: none;
+}
+
+:root:not(:has(input.theme-controller[value="light"]:checked)):not([data-theme="light"])
+  header
+  .header-icon {
+  filter: brightness(0) invert(1);
+}
+
+/* нужно для более красивого отображения переключения темной темы */
+.locale-switch-active {
+  box-shadow: 0 1px 2px oklch(0% 0 0 / 0.12);
+}
+
+:root:not(:has(input.theme-controller[value="light"]:checked)):not([data-theme="light"])
+  .locale-switch {
+  ring-color: oklch(100% 0 0 / 0.22);
+}
+
+:root:not(:has(input.theme-controller[value="light"]:checked)):not([data-theme="light"])
+  .locale-switch-active {
+  box-shadow: 0 1px 3px oklch(0% 0 0 / 0.35);
+}

@@ -1,0 +1,21 @@
+# OS
+.DS_Store
+
+# Env (keep .env.example in frontend)
+.env
+.env.*
+!.env.example
+
+# Node / build (оба подпроекта)
+**/node_modules/
+**/dist/
+**/coverage/
+**/.eslintcache
+
+# Playwright (frontend)
+**/test-results/
+**/playwright-report/
+
+# Logs
+*.log
+npm-debug.log*

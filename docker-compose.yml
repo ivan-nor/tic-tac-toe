@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: ./tic-tac-toe-api
+    environment:
+      PORT: "3000"
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./tic-tac-toe-frontend
+      args:
+        VITE_API_BASE_URL: ""
+        VITE_BASE_PATH: /
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
