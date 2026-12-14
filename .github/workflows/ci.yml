@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, figma]
+  pull_request:
+    branches: [main, figma]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            tic-tac-toe-api/package-lock.json
+            tic-tac-toe-frontend/package-lock.json
+
+      - name: Install dependencies
+        run: make install
+
+      - name: API — lint, types, unit, e2e
+        run: make -C tic-tac-toe-api check
+
+      - name: Frontend — lint, types, unit
+        run: |
+          make -C tic-tac-toe-frontend lint
+          npm run type-check --prefix tic-tac-toe-frontend
+          npm run test:unit:run --prefix tic-tac-toe-frontend
+
+      - name: Frontend — Playwright (chromium)
+        run: |
+          npm run build --prefix tic-tac-toe-api
+          cd tic-tac-toe-frontend
+          npx playwright install --with-deps chromium
+          npm run build-only
+          npx playwright test --project=chromium
+        env:
+          CI: true
