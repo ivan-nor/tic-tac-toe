@@ -5,7 +5,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <footer class="footer footer-center bg-base-300 p-4 text-base-content">
+  <footer class="footer footer-game footer-center relative z-0 p-4 text-base-content">
     <p class="text-xs opacity-80">
       {{ t('footer.line') }}
     </p>

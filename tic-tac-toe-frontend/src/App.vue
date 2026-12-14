@@ -5,9 +5,10 @@ import FooterComponent from './components/FooterComponent.vue'
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
+  <div class="app-shell flex min-h-screen min-w-[360px] flex-col">
+    <div class="game-bg" aria-hidden="true" />
     <HeaderComponent />
-    <main class="flex flex-1 flex-col">
+    <main class="relative z-0 flex flex-1 flex-col">
       <RouterView />
     </main>
     <FooterComponent />

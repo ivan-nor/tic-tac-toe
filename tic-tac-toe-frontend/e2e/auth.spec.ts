@@ -1,28 +1,15 @@
 import { test, expect } from './fixtures'
 import type { Page } from '@playwright/test'
-
-function uniqueLogin(prefix: string) {
-  return `${prefix}${Date.now()}${Math.random().toString(36).slice(2, 7)}`.slice(0, 32)
-}
+import {
+  loginUser,
+  logoutToLogin,
+  registerUser,
+  uniqueLogin,
+} from './helpers/auth-flow'
 
 async function fillLoginForm(page: Page, login: string, password: string) {
   await page.getByLabel(/логин/i).fill(login)
   await page.getByLabel(/^пароль$/i).fill(password)
-}
-
-async function registerUser(page: Page, login: string, password: string) {
-  await page.goto('/register')
-  await page.getByLabel(/логин/i).fill(login)
-  await page.getByLabel(/^пароль$/i).fill(password)
-  await page.getByLabel(/повтор пароля/i).fill(password)
-  await page.getByRole('button', { name: /регистрация/i }).click()
-  await expect(page).toHaveURL(/\/login/)
-}
-
-async function loginUser(page: Page, login: string, password: string) {
-  await fillLoginForm(page, login, password)
-  await page.locator('form').getByRole('button', { name: /войти/i }).click()
-  await expect(page).toHaveURL(/\/games/)
 }
 
 async function submitLoginForm(page: Page, login: string, password: string) {
@@ -36,16 +23,16 @@ test.describe('Auth e2e (FE-01–FE-08)', () => {
   test('FE-01: гость на / видит панель входа и регистрации', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByText(/доступ ограничен/i)).toBeVisible()
-    const panel = page.locator('.card-body')
+    const panel = page.locator('.game-panel').filter({ hasText: /доступ ограничен/i })
     await expect(panel.getByRole('link', { name: /войти/i })).toBeVisible()
     await expect(panel.getByRole('link', { name: /регистрация/i })).toBeVisible()
   })
 
-  test('FE-02: регистрация → login → вход → /games', async ({ page }) => {
+  test('FE-02: регистрация → автовход → главная', async ({ page }) => {
     const login = uniqueLogin('fe02')
     await registerUser(page, login, 'secret123')
-    await loginUser(page, login, 'secret123')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Игры')
+    await expect(page.getByRole('link', { name: /создать игру/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: /подключиться к играм/i })).toBeVisible()
   })
 
   test('FI-01b: короткий пароль на login → toast валидации', async ({ page }) => {
@@ -80,6 +67,7 @@ test.describe('Auth e2e (FE-01–FE-08)', () => {
     const login = uniqueLogin('fi08')
     const password = 'secret123'
     await registerUser(page, login, password)
+    await logoutToLogin(page)
     await page.goto('/register')
     await page.getByLabel(/логин/i).fill(login)
     await page.getByLabel(/^пароль$/i).fill(password)
@@ -94,6 +82,7 @@ test.describe('Auth e2e (FE-01–FE-08)', () => {
   test('FE-03: неверный пароль → toast, остаёмся на login', async ({ page }) => {
     const login = uniqueLogin('fe03')
     await registerUser(page, login, 'right12')
+    await logoutToLogin(page)
     await fillLoginForm(page, login, 'wrong1')
     await page.locator('form').getByRole('button', { name: /войти/i }).click()
     await expect(page).toHaveURL(/\/login/)
@@ -106,10 +95,8 @@ test.describe('Auth e2e (FE-01–FE-08)', () => {
     const login = uniqueLogin('fe04')
     const password = 'passw1'
     await registerUser(page, login, password)
-    await loginUser(page, login, password)
-
-    await page.getByRole('button', { name: /выйти/i }).click()
-    await expect(page).toHaveURL(/\/login/)
+    await page.goto('/games')
+    await logoutToLogin(page)
     await page.reload()
     await expect(page).toHaveURL(/\/login/)
 
@@ -120,7 +107,7 @@ test.describe('Auth e2e (FE-01–FE-08)', () => {
     const login = uniqueLogin('fe05')
     const password = 'passw1'
     await registerUser(page, login, password)
-    await loginUser(page, login, password)
+    await page.goto('/games')
     await page.reload()
     await expect(page).toHaveURL(/\/games/, { timeout: 15_000 })
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Игры', {
@@ -138,7 +125,6 @@ test.describe('Auth e2e (FE-01–FE-08)', () => {
     const login = uniqueLogin('fe07')
     const password = 'passw1'
     await registerUser(page, login, password)
-    await loginUser(page, login, password)
     await page.goto('/login')
     await expect(page).toHaveURL(/\/games/)
   })
@@ -153,15 +139,14 @@ test.describe('Auth e2e (FE-01–FE-08)', () => {
     const login = uniqueLogin('fi04')
     const password = 'secret123'
     await registerUser(page, login, password)
-    await loginUser(page, login, password)
 
     await page.goto('/create-game')
     await page.getByRole('button', { name: /с компьютером/i }).click()
     await expect(page).toHaveURL(/\/game\/([a-f0-9-]+)/)
     const uuid = page.url().match(/\/game\/([a-f0-9-]+)/)![1]
 
-    await page.getByRole('button', { name: /выйти/i }).click()
-    await expect(page).toHaveURL(/\/login/)
+    await page.goto('/games')
+    await logoutToLogin(page)
 
     await page.goto(`/login?redirect=${encodeURIComponent(`/game/${uuid}`)}`)
     await submitLoginForm(page, login, password)
@@ -172,6 +157,7 @@ test.describe('Auth e2e (FE-01–FE-08)', () => {
     const login = uniqueLogin('fi05')
     const password = 'secret123'
     await registerUser(page, login, password)
+    await logoutToLogin(page)
     await page.goto('/login?redirect=https://evil.example/phish')
     await submitLoginForm(page, login, password)
     await expect(page).toHaveURL(/\/games/)

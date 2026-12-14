@@ -59,29 +59,44 @@ describe('findWinLine', () => {
 })
 
 describe('findWinLineSvg', () => {
+  const cellCenter = (n: number, index: number) => {
+    const gapToCell = 0.5 / 4.5
+    const stride = 1 + gapToCell
+    const span = n + (n - 1) * gapToCell
+    return ((index * stride + 0.5) / span) * n
+  }
+
   it('нет победы → null', () => {
     expect(findWinLineSvg(board([[E, E, E], [E, E, E], [E, E, E]]))).toBeNull()
   })
 
-  it('горизонталь — координаты по центру клеток', () => {
+  it('горизонталь — центры клеток с учётом gap', () => {
     const b = board([
       [P1, P1, P1],
       [E, E, E],
       [E, E, E],
     ])
-    expect(findWinLineSvg(b)).toEqual({ x1: 0.5, y1: 0.5, x2: 2.5, y2: 0.5 })
+    const svg = findWinLineSvg(b)!
+    expect(svg.y1).toBeCloseTo(svg.y2, 10)
+    expect(svg.x1).toBeCloseTo(cellCenter(3, 0), 10)
+    expect(svg.x2).toBeCloseTo(cellCenter(3, 2), 10)
+    expect(svg.y1).toBeCloseTo(cellCenter(3, 0), 10)
   })
 
-  it('диагональ — без поправки gap', () => {
+  it('диагональ — центры угловых клеток с учётом gap', () => {
     const b = board([
       [P1, E, E],
       [E, P1, E],
       [E, E, P1],
     ])
-    expect(findWinLineSvg(b)).toEqual({ x1: 0.5, y1: 0.5, x2: 2.5, y2: 2.5 })
+    const svg = findWinLineSvg(b)!
+    expect(svg.x1).toBeCloseTo(cellCenter(3, 0), 10)
+    expect(svg.y1).toBeCloseTo(cellCenter(3, 0), 10)
+    expect(svg.x2).toBeCloseTo(cellCenter(3, 2), 10)
+    expect(svg.y2).toBeCloseTo(cellCenter(3, 2), 10)
   })
 
-  it('вертикаль — сдвиг X (gap между клетками); для крайней колонки x ≠ col+0.5', () => {
+  it('вертикаль — X одинаковый, Y по краям ряда', () => {
     const b = board([
       [P1, E, E],
       [P1, E, E],
@@ -89,9 +104,8 @@ describe('findWinLineSvg', () => {
     ])
     const svg = findWinLineSvg(b)!
     expect(svg.x1).toBeCloseTo(svg.x2, 10)
-    expect(svg.x1).toBeCloseTo(0.46408839779005523, 10)
-    expect(svg.x1).not.toBeCloseTo(0.5, 5)
-    expect(svg.y1).toBe(0.5)
-    expect(svg.y2).toBe(2.5)
+    expect(svg.x1).toBeCloseTo(cellCenter(3, 0), 10)
+    expect(svg.y1).toBeCloseTo(cellCenter(3, 0), 10)
+    expect(svg.y2).toBeCloseTo(cellCenter(3, 2), 10)
   })
 })

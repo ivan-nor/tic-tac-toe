@@ -31,6 +31,8 @@ clean:
 	make -C tic-tac-toe-api clean
 	make -C tic-tac-toe-frontend clean
 
+check-all: check lint test coverage
+
 coverage:
 	make -C tic-tac-toe-api coverage
 	make -C tic-tac-toe-frontend coverage
@@ -41,4 +43,4 @@ docker:
 docker-stop:
 	docker compose down
 
-.PHONY: install build dev start lint test check clean coverage docker docker-stop
+.PHONY: install build dev start lint test check clean check-all coverage docker docker-stop

@@ -71,6 +71,7 @@ export default {
     toHome: 'Home',
   },
   gameView: {
+    playersTitle: 'Players',
     label: 'Game: {uuid}',
     vsBot: 'vs BOT',
     vsPlayer: 'vs {name}',

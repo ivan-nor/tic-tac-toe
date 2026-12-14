@@ -1,5 +1,13 @@
 import { test, expect } from './fixtures'
 import type { Page, Route } from '@playwright/test'
+import { registerAndLogin, uniqueLogin } from './helpers/auth-flow'
+import {
+  boardCells,
+  clickFirstEnabledCell,
+  gameStatusLine,
+  waitForBoardReady,
+  waitForMyTurn,
+} from './helpers/game-ui'
 
 const CellEmpty = 0
 const CellP1 = 1
@@ -46,57 +54,6 @@ async function fulfillJson(route: Route, status: number, body: unknown) {
 function isApiRequest(route: Route): boolean {
   const type = route.request().resourceType()
   return type === 'xhr' || type === 'fetch'
-}
-
-function uniqueLogin(prefix: string) {
-  return `${prefix}${Date.now()}${Math.random().toString(36).slice(2, 7)}`.slice(0, 32)
-}
-
-async function registerAndLogin(page: Page, login: string, password: string) {
-  await page.goto('/register')
-  await page.getByLabel(/логин/i).fill(login)
-  await page.getByLabel(/^пароль$/i).fill(password)
-  await page.getByLabel(/повтор пароля/i).fill(password)
-  await page.getByRole('button', { name: /регистрация/i }).click()
-  await expect(page).toHaveURL(/\/login/)
-  await page.getByLabel(/логин/i).fill(login)
-  await page.getByLabel(/^пароль$/i).fill(password)
-  await page.locator('form').getByRole('button', { name: /войти/i }).click()
-  await expect(page).toHaveURL(/\/games/)
-}
-
-function boardCells(page: Page) {
-  return page.locator('.grid-cols-3 button')
-}
-
-function gameStatusLine(page: Page) {
-  return page.locator('p.font-semibold')
-}
-
-function boardSpinner(page: Page) {
-  return page.locator('.card-body .loading-spinner')
-}
-
-async function waitForBoardReady(page: Page, timeout = 25_000) {
-  await expect(boardSpinner(page)).toBeHidden({ timeout })
-}
-
-async function waitForMyTurn(page: Page, timeout = 25_000) {
-  await expect(gameStatusLine(page)).toContainText(/ваш ход/i, { timeout })
-  await waitForBoardReady(page)
-}
-
-async function clickFirstEnabledCell(page: Page) {
-  const cells = boardCells(page)
-  const count = await cells.count()
-  for (let i = 0; i < count; i += 1) {
-    const cell = cells.nth(i)
-    if (await cell.isEnabled()) {
-      await cell.click()
-      return true
-    }
-  }
-  return false
 }
 
 /** Ходы против бота: ждём «Ваш ход», клик, ответ API; до модалки конца партии. */
@@ -201,15 +158,15 @@ test.describe('Games e2e (FE-09…FE-13)', () => {
       await pageB.locator('button.game-list-item').filter({ hasText: uuid }).click()
       await expect(pageB).toHaveURL(new RegExp(`/game/${uuid}`))
 
-      await expect(pageA.locator('p.font-semibold')).toContainText(/ваш ход/i, {
+      await expect(gameStatusLine(pageA)).toContainText(/ваш ход/i, {
         timeout: 15_000,
       })
       await clickFirstEnabledCell(pageA)
       await expect(boardCells(pageA).filter({ hasText: 'X' })).toHaveCount(1)
-      await expect(pageA.locator('p.font-semibold')).toContainText(/ход соперника/i, {
+      await expect(gameStatusLine(pageA)).toContainText(/ход соперника/i, {
         timeout: 10_000,
       })
-      await expect(pageB.locator('p.font-semibold')).toContainText(/ваш ход/i, {
+      await expect(gameStatusLine(pageB)).toContainText(/ваш ход/i, {
         timeout: 10_000,
       })
       await clickFirstEnabledCell(pageB)
@@ -249,7 +206,7 @@ test.describe('Games e2e (FE-14…FE-18)', () => {
       await pageB.locator('button.game-list-item').filter({ hasText: uuid }).click()
       await expect(pageB).toHaveURL(new RegExp(`/game/${uuid}`))
 
-      await expect(pageA.locator('p.font-semibold')).toContainText(/ваш ход/i, {
+      await expect(gameStatusLine(pageA)).toContainText(/ваш ход/i, {
         timeout: 20_000,
       })
       await clickFirstEnabledCell(pageA)
@@ -320,7 +277,7 @@ test.describe('Games e2e (FE-14…FE-18)', () => {
     await page.goto('/create-game')
     await page.getByRole('button', { name: /с человеком/i }).click()
     await expect(page).toHaveURL(new RegExp(`/game/${uuid}`))
-    await expect(page.locator('p.font-semibold')).toContainText(/ожидание второго/i)
+    await expect(gameStatusLine(page)).toContainText(/ожидание второго/i)
 
     const cells = boardCells(page)
     const count = await cells.count()
@@ -505,7 +462,7 @@ test.describe('Games e2e (FE-14…FE-18)', () => {
         await fulfillJson(route, 200, dto)
       })
       await page.goto(`/game/${uuid}`)
-      await expect(page.locator('p.font-semibold')).toContainText(name, { timeout: 10_000 })
+      await expect(gameStatusLine(page)).toContainText(name, { timeout: 10_000 })
       await page.unroute(`**/game/${uuid}*`)
     }
   })

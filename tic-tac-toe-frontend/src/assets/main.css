@@ -1,22 +1,115 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap");
 @import "tailwindcss";
 @plugin "daisyui" {
   themes: light, dark --default;
 }
 
 :root {
-  --radius-field: 1.5rem;
+  --radius-field: 9999px;
+  --radius-box: 1.25rem;
   --theme-transition-ms: 250ms;
+  --ttt-yellow: #ffcc00;
+  --ttt-yellow-hover: #ffd633;
+  --ttt-purple-deep: #2a1548;
+  --ttt-purple-mid: #5b2d8e;
+  --ttt-purple-light: #7b3fbd;
+  --ttt-cell: #1a0b2e;
+  --ttt-board: #3d2066;
+  --toastify-z-index: 9999;
 }
 
-:root {
-  --toastify-z-index: 9999;
+/* Figma-inspired default (dark / game) theme */
+:root:not(:has(input.theme-controller[value="light"]:checked)):not([data-theme="light"]) {
+  color-scheme: dark;
+  --color-base-100: oklch(28% 0.09 305);
+  --color-base-200: oklch(24% 0.085 305);
+  --color-base-300: oklch(20% 0.08 305);
+  --color-base-content: oklch(96% 0.01 305);
+  --color-primary: oklch(84% 0.18 95);
+  --color-primary-content: oklch(18% 0.04 305);
+  --color-secondary: oklch(42% 0.12 305);
+  --color-secondary-content: oklch(96% 0.01 305);
+  --color-accent: oklch(78% 0.14 95);
+  --color-accent-content: oklch(18% 0.04 305);
+  --color-neutral: oklch(22% 0.06 305);
+  --color-neutral-content: oklch(96% 0.01 305);
+  --color-info: oklch(70% 0.12 250);
+  --color-success: oklch(72% 0.16 145);
+  --color-warning: oklch(84% 0.18 95);
+  --color-error: oklch(62% 0.22 25);
 }
 
 :root:has(input.theme-controller[value="light"]:checked),
 [data-theme="light"] {
-  --color-base-100: oklch(96.5% 0.006 285);
-  --color-base-200: oklch(93% 0.008 285);
-  --color-base-300: oklch(87.5% 0.012 285);
+  color-scheme: light;
+  --color-base-100: oklch(94% 0.03 305);
+  --color-base-200: oklch(90% 0.04 305);
+  --color-base-300: oklch(84% 0.05 305);
+  --color-base-content: oklch(22% 0.06 305);
+  --color-primary: oklch(78% 0.17 95);
+  --color-primary-content: oklch(18% 0.04 305);
+  --color-secondary: oklch(55% 0.14 305);
+  --color-secondary-content: oklch(98% 0.01 305);
+}
+
+html {
+  min-width: 360px;
+}
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  min-width: 360px;
+  min-height: 100vh;
+  overflow-x: auto;
+}
+
+.font-display {
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-width: 360px;
+  min-height: 100vh;
+}
+
+.game-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    165deg,
+    var(--ttt-purple-light) 0%,
+    var(--ttt-purple-mid) 42%,
+    var(--ttt-purple-deep) 100%
+  );
+  overflow: hidden;
+}
+
+.game-bg::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ctext x='12' y='48' fill='%23ffffff' font-size='32' font-family='Arial' font-weight='700'%3EX%3C/text%3E%3Ctext x='62' y='98' fill='%23ffffff' font-size='28' font-family='Arial' font-weight='700'%3EO%3C/text%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  transform: rotate(-8deg);
+}
+
+:root:has(input.theme-controller[value="light"]:checked) .game-bg,
+[data-theme="light"] .game-bg {
+  background: linear-gradient(
+    165deg,
+    oklch(88% 0.06 305) 0%,
+    oklch(78% 0.1 305) 50%,
+    oklch(68% 0.12 305) 100%
+  );
+}
+
+:root:has(input.theme-controller[value="light"]:checked) .game-bg::before,
+[data-theme="light"] .game-bg::before {
+  opacity: 0.08;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -27,8 +120,9 @@
   .card,
   .fieldset,
   .input,
-  .locale-switch button {
-    transition-property: background-color, border-color, box-shadow, filter;
+  .locale-switch button,
+  .ttt-cell {
+    transition-property: background-color, border-color, box-shadow, filter, color;
     transition-duration: var(--theme-transition-ms);
     transition-timing-function: ease;
   }
@@ -40,15 +134,266 @@
   box-shadow: none;
 }
 
-:root:not(:has(input.theme-controller[value="light"]:checked)):not([data-theme="light"])
-  header
-  .header-icon {
+.btn-primary {
+  font-weight: 700;
+  border-width: 2px;
+  border-color: oklch(18% 0.04 305);
+}
+
+.btn-primary:not(.btn-outline) {
+  box-shadow: 0 3px 0 oklch(18% 0.04 305 / 0.55);
+}
+
+.btn-primary:active:not(.btn-outline) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 oklch(18% 0.04 305 / 0.45);
+}
+
+.game-panel {
+  border-radius: var(--radius-box);
+  border: 2px solid oklch(100% 0 0 / 0.12);
+  background: oklch(28% 0.09 305 / 0.72);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 40px oklch(0% 0 0 / 0.25);
+}
+
+:root:has(input.theme-controller[value="light"]:checked) .game-panel,
+[data-theme="light"] .game-panel {
+  background: oklch(98% 0.02 305 / 0.88);
+  border-color: oklch(55% 0.12 305 / 0.25);
+}
+
+a.ttt-menu-btn {
+  text-decoration: none;
+}
+
+.ttt-menu-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.875rem 1.5rem;
+  border-radius: var(--radius-field);
+  border: 2px solid oklch(18% 0.04 305);
+  background: var(--ttt-yellow);
+  color: oklch(18% 0.04 305);
+  font-weight: 700;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 0 oklch(18% 0.04 305 / 0.5);
+}
+
+.ttt-menu-btn:hover {
+  background: var(--ttt-yellow-hover);
+}
+
+.ttt-menu-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 oklch(18% 0.04 305 / 0.45);
+}
+
+.ttt-menu-btn:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ttt-board-frame {
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: var(--ttt-board);
+  border: 3px solid oklch(100% 0 0 / 0.15);
+  box-shadow: inset 0 2px 12px oklch(0% 0 0 / 0.35);
+}
+
+.ttt-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  border: 2px solid oklch(100% 0 0 / 0.08);
+  background: var(--ttt-cell);
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  min-height: 4.5rem;
+  min-width: 4.5rem;
+}
+
+.ttt-cell:not(:disabled):hover {
+  background: oklch(32% 0.1 305);
+}
+
+.ttt-cell--x {
+  color: var(--ttt-yellow);
+  text-shadow: 0 0 12px rgb(255 204 0 / 0.45);
+}
+
+.ttt-cell--o {
+  color: oklch(96% 0.01 305);
+  text-shadow: 0 0 10px rgb(255 255 255 / 0.35);
+}
+
+.ttt-turn-banner {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  border-radius: 1rem;
+  background: oklch(22% 0.07 305 / 0.85);
+  border: 2px solid oklch(100% 0 0 / 0.1);
+}
+
+.game-page-title {
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+
+@media (min-width: 640px) {
+  .game-page-title {
+    font-size: 1.875rem;
+  }
+}
+
+.game-page-header {
+  margin-bottom: 1.5rem;
+}
+
+.header-toolbar-btn {
+  height: 2rem;
+  min-height: 2rem;
+  width: 2rem;
+  min-width: 2rem;
+  padding: 0;
+}
+
+.header-toolbar-icon {
+  height: 1rem;
+  width: 1rem;
+  max-height: 1rem;
+  max-width: 1rem;
+}
+
+.navbar-game {
+  overflow: visible;
+  background: oklch(22% 0.07 305 / 0.55);
+  backdrop-filter: blur(12px);
+  border-color: oklch(100% 0 0 / 0.1);
+}
+
+.header-mobile-menu .dropdown-content {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  transform: translateX(0);
+}
+
+:root:has(input.theme-controller[value="light"]:checked) .navbar-game,
+[data-theme="light"] .navbar-game {
+  background: oklch(98% 0.02 305 / 0.75);
+}
+
+.navbar-game .header-icon {
   filter: brightness(0) invert(1);
 }
 
-/* нужно для более красивого отображения переключения темной темы */
+:root:has(input.theme-controller[value="light"]:checked) .navbar-game .header-icon,
+[data-theme="light"] .navbar-game .header-icon {
+  filter: none;
+}
+
+.locale-switch {
+  align-items: stretch;
+}
+
+.locale-switch-btn {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  height: 1.75rem;
+  min-height: 1.75rem;
+  min-width: 2.625rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radius-field);
+  appearance: none;
+  font-family: inherit;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  cursor: pointer;
+}
+
+@supports not (text-box-trim: trim-both) {
+  .locale-switch-btn {
+    padding-top: 1px;
+    padding-bottom: 0;
+  }
+}
+
 .locale-switch-active {
   box-shadow: 0 1px 2px oklch(0% 0 0 / 0.12);
+}
+
+.btn.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  line-height: 1;
+}
+
+.game-page-header .btn.btn-back {
+  height: auto;
+  min-height: 2.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.navbar-game .navbar-end {
+  align-items: center;
+}
+
+.navbar-game .header-user-block {
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  line-height: 1;
+}
+
+.navbar-game .header-auth-btn.btn {
+  min-height: 2rem;
+  height: 2rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.btn-back-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.btn-back-label {
+  display: block;
+  line-height: 1;
+}
+
+.auth-actions .btn {
+  min-height: 3rem;
+  height: auto;
+  max-width: 100%;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  text-align: center;
 }
 
 :root:not(:has(input.theme-controller[value="light"]:checked)):not([data-theme="light"])
@@ -59,4 +404,38 @@
 :root:not(:has(input.theme-controller[value="light"]:checked)):not([data-theme="light"])
   .locale-switch-active {
   box-shadow: 0 1px 3px oklch(0% 0 0 / 0.35);
+}
+
+.footer-game {
+  background: oklch(18% 0.06 305 / 0.65);
+  border-top: 1px solid oklch(100% 0 0 / 0.08);
+  backdrop-filter: blur(8px);
+}
+
+:root:has(input.theme-controller[value="light"]:checked) .footer-game,
+[data-theme="light"] .footer-game {
+  background: oklch(92% 0.03 305 / 0.85);
+}
+
+.game-list-item {
+  border-radius: 1rem;
+  border: 2px solid oklch(18% 0.04 305 / 0.35);
+  background: var(--ttt-yellow);
+  color: oklch(18% 0.04 305);
+}
+
+.game-list-item:hover:not(:disabled) {
+  background: var(--ttt-yellow-hover);
+}
+
+.auth-fieldset {
+  border-radius: var(--radius-box);
+  border: 2px solid oklch(100% 0 0 / 0.12);
+  background: oklch(28% 0.09 305 / 0.85);
+  backdrop-filter: blur(10px);
+}
+
+:root:has(input.theme-controller[value="light"]:checked) .auth-fieldset,
+[data-theme="light"] .auth-fieldset {
+  background: oklch(98% 0.02 305 / 0.92);
 }

@@ -2,12 +2,14 @@
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AuthRequiredPanel from '@/components/AuthRequiredPanel.vue'
+import GamePageShell from '@/components/GamePageShell.vue'
+import GamePageHeader from '@/components/GamePageHeader.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 const route = useRoute()
-const { loggedIn, currentLogin } = useAuth()
+const { loggedIn } = useAuth()
 
 const redirectTarget = computed(() => {
   const value = route.query.redirect
@@ -16,55 +18,26 @@ const redirectTarget = computed(() => {
 </script>
 
 <template>
-  <div class="hero flex-1 bg-base-200">
-    <div class="hero-content w-full max-w-3xl flex-col gap-6 px-4 py-10 text-center">
+  <GamePageShell>
+    <div class="flex flex-col items-center gap-8 text-center">
+      <GamePageHeader :show-logo="true" logo-size="lg" />
+
       <template v-if="loggedIn">
-        <div class="space-y-2">
-          <h1 class="text-3xl font-bold">{{ t('home.welcome') }}</h1>
-          <p v-if="currentLogin" class="text-base opacity-80">
-            {{ t('home.welcomeBack', { login: currentLogin }) }}
-          </p>
-        </div>
-
-        <div class="grid w-full gap-4 sm:grid-cols-2">
-          <RouterLink
-            to="/create-game"
-            class="card bg-base-100 border-base-300 border shadow-md hover:shadow-xl"
-          >
-            <div class="card-body items-center text-center">
-              <h2 class="card-title">{{ t('home.createGameCard') }}</h2>
-              <p class="text-sm opacity-70">
-                {{ t('home.createGameHint') }}
-              </p>
-              <div class="card-actions mt-2">
-                <span class="btn btn-primary btn-sm">{{ t('home.go') }}</span>
-              </div>
-            </div>
+        <div class="flex w-full max-w-md flex-col gap-4">
+          <RouterLink to="/create-game" class="ttt-menu-btn">
+            <span aria-hidden="true">▶</span>
+            {{ t('home.createGameCard') }}
           </RouterLink>
-
-          <RouterLink
-            to="/games"
-            class="card bg-base-100 border-base-300 border shadow-md hover:shadow-xl"
-          >
-            <div class="card-body items-center text-center">
-              <h2 class="card-title">{{ t('home.joinGamesCard') }}</h2>
-              <p class="text-sm opacity-70">
-                {{ t('home.joinGamesHint') }}
-              </p>
-              <div class="card-actions mt-2">
-                <span class="btn btn-secondary btn-sm">{{ t('home.go') }}</span>
-              </div>
-            </div>
+          <RouterLink to="/games" class="ttt-menu-btn">
+            <span aria-hidden="true">☰</span>
+            {{ t('home.joinGamesCard') }}
           </RouterLink>
         </div>
       </template>
 
       <template v-else>
-        <div class="space-y-2">
-          <h1 class="text-3xl font-bold">{{ t('home.welcome') }}</h1>
-        </div>
         <AuthRequiredPanel :redirect="redirectTarget" />
       </template>
     </div>
-  </div>
+  </GamePageShell>
 </template>

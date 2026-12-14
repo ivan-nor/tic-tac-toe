@@ -19,17 +19,17 @@ const loginTo = computed(() => {
 </script>
 
 <template>
-  <div class="card bg-base-100 border-base-300 w-full max-w-md border shadow-md">
-    <div class="card-body items-center text-center">
-      <h2 class="card-title text-lg">{{ t('auth.restrictedTitle') }}</h2>
+  <div class="game-panel w-full max-w-md">
+    <div class="flex flex-col items-center gap-3 p-6 text-center">
+      <h2 class="font-display text-xl font-bold text-primary">{{ t('auth.restrictedTitle') }}</h2>
       <p class="text-sm opacity-80">
         {{ t('auth.restrictedHint') }}
       </p>
-      <div class="card-actions mt-2 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
-        <RouterLink :to="loginTo" class="btn btn-primary btn-block sm:btn-wide">
+      <div class="auth-actions mt-2 grid w-full grid-cols-1 gap-2">
+        <RouterLink :to="loginTo" class="btn btn-primary w-full border-2 whitespace-normal">
           {{ t('auth.signIn') }}
         </RouterLink>
-        <RouterLink to="/register" class="btn btn-outline btn-block sm:btn-wide">
+        <RouterLink to="/register" class="btn btn-outline w-full border-2 whitespace-normal">
           {{ t('auth.signUp') }}
         </RouterLink>
       </div>

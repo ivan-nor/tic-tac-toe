@@ -6,13 +6,13 @@
 .env.*
 !.env.example
 
-# Node / build (оба подпроекта)
+# Node / build
 **/node_modules/
 **/dist/
 **/coverage/
 **/.eslintcache
 
-# Playwright (frontend)
+# Playwright
 **/test-results/
 **/playwright-report/
 

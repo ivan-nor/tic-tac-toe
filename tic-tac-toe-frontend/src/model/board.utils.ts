@@ -50,28 +50,31 @@ export function findWinLine(board: Board): [[number, number], [number, number]] 
   return null
 }
 
-// сдвиг только по X для вертикальной победной линии
-const BOARD_GAP_TO_CELL = (0.375 / 3.5 + 0.5 / 4) / 2
+/** gap/cell для сетки доски (Figma: gap-2 и min-height клетки 4.5rem). */
+const BOARD_GAP_TO_CELL = 0.5 / 4.5
 
 export type WinLineSvg = { x1: number; y1: number; x2: number; y2: number }
 
-export function findWinLineSvg(board: Board): WinLineSvg | null {
+function cellCenterInViewBox(n: number, index: number, gapToCell: number): number {
+  const stride = 1 + gapToCell
+  const span = n + (n - 1) * gapToCell
+  return ((index * stride + 0.5) / span) * n
+}
+
+export function findWinLineSvg(
+  board: Board,
+  gapToCell: number = BOARD_GAP_TO_CELL,
+): WinLineSvg | null {
   const ends = findWinLine(board)
   if (!ends) {
     return null
   }
   const n = board.length
   const [[r0, c0], [r1, c1]] = ends
-  if (c0 === c1) {
-    const stride = 1 + BOARD_GAP_TO_CELL
-    const span = n + (n - 1) * BOARD_GAP_TO_CELL
-    const x = ((c0 * stride + 0.5) / span) * n
-    return { x1: x, y1: r0 + 0.5, x2: x, y2: r1 + 0.5 }
-  }
   return {
-    x1: c0 + 0.5,
-    y1: r0 + 0.5,
-    x2: c1 + 0.5,
-    y2: r1 + 0.5,
+    x1: cellCenterInViewBox(n, c0, gapToCell),
+    y1: cellCenterInViewBox(n, r0, gapToCell),
+    x2: cellCenterInViewBox(n, c1, gapToCell),
+    y2: cellCenterInViewBox(n, r1, gapToCell),
   }
 }

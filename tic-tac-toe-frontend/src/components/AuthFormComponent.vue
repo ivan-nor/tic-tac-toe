@@ -7,6 +7,8 @@ import { useAuth } from '@/composables/useAuth'
 import { firstFormError, showError } from '@/services/appToast'
 import { getHttpErrorMessage } from '@/services/httpErrors'
 import { useI18n } from 'vue-i18n'
+import GamePageShell from '@/components/GamePageShell.vue'
+import GamePageHeader from '@/components/GamePageHeader.vue'
 
 const { t } = useI18n()
 
@@ -47,6 +49,10 @@ const [login, loginAttrs] = defineField('login')
 const [password, passwordAttrs] = defineField('password')
 const [passwordConfirm, passwordConfirmAttrs] = defineField('passwordConfirm')
 
+const pageTitle = computed(() =>
+  props.mode === 'register' ? t('auth.registerTitle') : t('auth.loginTitle'),
+)
+
 const onSubmit = handleSubmit(
   async (values) => {
     try {
@@ -56,7 +62,18 @@ const onSubmit = handleSubmit(
           showError(t('auth.duplicateLogin'))
           return
         }
-        await router.push({ name: 'login' })
+        const ok = await signIn(values.login, values.password)
+        if (!ok) {
+          showError(t('auth.invalidCredentials'))
+          await router.push({ name: 'login' })
+          return
+        }
+        const redirect = route.query.redirect
+        if (typeof redirect === 'string' && redirect.startsWith('/')) {
+          await router.push(redirect)
+        } else {
+          await router.push({ name: 'home' })
+        }
         return
       }
       const ok = await signIn(values.login, values.password)
@@ -82,17 +99,16 @@ const onSubmit = handleSubmit(
 </script>
 
 <template>
-  <div class="hero flex-1 bg-base-200">
-    <div class="hero-content w-full max-w-lg px-4">
-      <form class="w-full max-w-sm" novalidate @submit.prevent="onSubmit">
+  <GamePageShell>
+    <div class="flex flex-col items-center gap-6">
+      <GamePageHeader :title="pageTitle" />
+
+      <form class="w-full min-w-0 max-w-sm" novalidate @submit.prevent="onSubmit">
         <fieldset
-          class="fieldset bg-base-100 border-base-300 rounded-box w-full border p-4 shadow-xl"
+          class="fieldset auth-fieldset w-full min-w-0 p-5 shadow-xl"
           :disabled="isSubmitting"
         >
-          <legend class="fieldset-legend w-full text-center">
-            <template v-if="mode === 'register'">{{ t('auth.registerTitle') }}</template>
-            <template v-else>{{ t('auth.loginTitle') }}</template>
-          </legend>
+          <legend class="sr-only">{{ pageTitle }}</legend>
 
           <label class="label py-0" :for="`${mode}-login`">
             <span class="label-text">{{ t('auth.login') }}</span>
@@ -115,7 +131,10 @@ const onSubmit = handleSubmit(
             <label :for="`${mode}-password`">
               <span class="label-text">{{ t('auth.password') }}</span>
             </label>
-            <label class="label cursor-pointer justify-end gap-1.5 py-0" :for="`${mode}-show-password`">
+            <label
+              class="label cursor-pointer justify-end gap-1.5 py-0"
+              :for="`${mode}-show-password`"
+            >
               <input
                 :id="`${mode}-show-password`"
                 v-model="showPassword"
@@ -162,10 +181,10 @@ const onSubmit = handleSubmit(
             </p>
           </template>
 
-          <div class="mt-3 flex w-full flex-col gap-2">
+          <div class="auth-actions mt-3 grid w-full grid-cols-1 gap-2">
             <button
               type="submit"
-              class="btn btn-primary btn-block"
+              class="btn btn-primary w-full border-2 whitespace-normal"
               :class="{ loading: isSubmitting }"
               :disabled="isSubmitting"
             >
@@ -175,14 +194,14 @@ const onSubmit = handleSubmit(
             <RouterLink
               v-if="mode === 'login'"
               to="/register"
-              class="btn btn-outline btn-block"
+              class="btn btn-outline w-full border-2 whitespace-normal"
             >
               {{ t('auth.signUp') }}
             </RouterLink>
             <RouterLink
               v-if="mode === 'register'"
               to="/login"
-              class="btn btn-outline btn-block"
+              class="btn btn-outline w-full border-2 whitespace-normal"
             >
               {{ t('auth.signIn') }}
             </RouterLink>
@@ -190,5 +209,5 @@ const onSubmit = handleSubmit(
         </fieldset>
       </form>
     </div>
-  </div>
+  </GamePageShell>
 </template>

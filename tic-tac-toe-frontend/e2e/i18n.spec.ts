@@ -9,12 +9,14 @@ const test = base.extend({
   },
 })
 
-test('FE-00 EN: home welcome heading', async ({ page }) => {
+test('FE-00 EN: guest home restricted heading', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(/welcome/i)
+  await expect(
+    page.getByRole('heading', { name: /access restricted/i }),
+  ).toBeVisible()
 })
 
-test('login form EN legend', async ({ page }) => {
+test('login form EN heading', async ({ page }) => {
   await page.goto('/login')
-  await expect(page.locator('legend')).toContainText(/sign in/i)
+  await expect(page.getByRole('heading', { name: /sign in/i })).toBeVisible()
 })

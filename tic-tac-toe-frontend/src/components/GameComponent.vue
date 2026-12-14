@@ -186,49 +186,75 @@ function closeResultModal() {
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-4">
-    <p class="text-sm opacity-70">{{ t('gameView.label', { uuid }) }}</p>
-    <p
-      v-if="statusText"
-      class="text-lg font-semibold"
-      :class="{
-        'text-success': gamePhase === GamePhase.Victory,
-        'text-error': gamePhase === GamePhase.Defeat,
-      }"
-    >
-      {{ statusText }}
-    </p>
-    <div class="card bg-base-100 border-base-300 relative border shadow-md">
-      <div class="card-body items-center gap-4">
-        <div class="relative" :class="{ 'pointer-events-none opacity-60': loading }">
-          <GameBoardComponent
-            :board="board"
-            :disabled="boardDisabled"
-            :win-line-tone="boardWinLineTone"
-            @cell-click="onCellClick"
-          />
-          <span
-            v-if="loading"
-            class="loading loading-spinner loading-lg pointer-events-none absolute inset-0 m-auto"
-            aria-live="polite"
-          />
-        </div>
-        <ul
-          v-if="markers"
-          class="flex flex-col items-center gap-1 text-sm opacity-80"
+  <div class="game-panel w-full p-4 sm:p-6">
+    <div class="flex flex-col items-center gap-5 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
+      <p class="sr-only">{{ t('gameView.label', { uuid }) }}</p>
+
+      <div class="flex w-full max-w-sm flex-col items-center gap-4 lg:max-w-md">
+        <div
+          v-if="statusText"
+          class="ttt-turn-banner font-display text-lg font-semibold sm:text-xl"
+          :class="{
+            'text-success': gamePhase === GamePhase.Victory,
+            'text-error': gamePhase === GamePhase.Defeat,
+            'text-primary': gamePhase !== GamePhase.Victory && gamePhase !== GamePhase.Defeat,
+          }"
         >
-          <li>{{ markers.creator.login }} — {{ markers.creator.symbol }}</li>
-          <li v-if="markers.opponent">
-            {{ markers.opponent.login }} — {{ markers.opponent.symbol }}
+          {{ statusText }}
+        </div>
+
+        <div class="relative w-full place-items-center lg:place-items-start">
+          <div
+            class="relative mx-auto w-fit"
+            :class="{ 'pointer-events-none opacity-60': loading }"
+          >
+            <GameBoardComponent
+              :board="board"
+              :disabled="boardDisabled"
+              :win-line-tone="boardWinLineTone"
+              @cell-click="onCellClick"
+            />
+            <span
+              v-if="loading"
+              class="loading loading-spinner loading-lg text-primary pointer-events-none absolute inset-0 m-auto"
+              aria-live="polite"
+            />
+          </div>
+        </div>
+      </div>
+
+      <aside
+        v-if="markers"
+        class="w-full max-w-sm space-y-3 text-sm lg:max-w-xs lg:pt-8"
+      >
+        <h2 class="font-display text-lg font-bold text-primary">
+          {{ t('gameView.playersTitle') }}
+        </h2>
+        <ul class="game-panel space-y-2 p-3 text-base-content/90">
+          <li class="flex items-center justify-between gap-2">
+            <span>{{ markers.creator.login }}</span>
+            <span class="ttt-cell--x font-display text-xl font-bold">{{
+              markers.creator.symbol
+            }}</span>
+          </li>
+          <li
+            v-if="markers.opponent"
+            class="flex items-center justify-between gap-2 border-t border-base-content/10 pt-2"
+          >
+            <span>{{ markers.opponent.login }}</span>
+            <span class="ttt-cell--o font-display text-xl font-bold">{{
+              markers.opponent.symbol
+            }}</span>
           </li>
         </ul>
-      </div>
+        <p class="font-mono text-xs opacity-60 break-all">{{ uuid }}</p>
+      </aside>
     </div>
 
     <dialog class="modal modal-top sm:modal-middle" :class="{ 'modal-open': resultModal !== null }">
       <div
-        class="modal-box"
-        :class="{ 'border border-error': resultModal === GamePhase.Defeat }"
+        class="modal-box game-panel border-base-content/15"
+        :class="{ 'border-error': resultModal === GamePhase.Defeat }"
       >
         <h3
           class="text-lg font-bold"

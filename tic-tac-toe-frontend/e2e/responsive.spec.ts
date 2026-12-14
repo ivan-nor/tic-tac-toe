@@ -27,7 +27,7 @@ test.describe('Responsive (авторизованный сценарий)', () =
 
     test('login: форма входа видна', async ({ page }) => {
       await page.goto('/login')
-      await expect(page.locator('legend')).toContainText(/вход/i)
+      await expect(page.getByRole('heading', { name: /вход/i })).toBeVisible()
       await expect(page.getByLabel(/логин/i)).toBeVisible()
       await expectNoHorizontalScroll(page)
     })
